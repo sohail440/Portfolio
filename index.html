@@ -5736,7 +5736,7 @@ document.querySelectorAll('a[href^="#"]')
     const answers={
       skills:"Sohail focuses on WordPress, Elementor, WooCommerce, HTML, CSS, responsive web design, website redesign, landing pages and UI styling.",
       services:"Website development, WordPress & Elementor, WooCommerce, responsive design, website customization, landing pages and ecommerce layouts.",
-      projects:"Sohail's selected projects include Halal Meat Store, RAMSUM, BridgeWay Exim, Cresnexa Systems, NTC Motors, Gohar Medical Complex, Farhan Traders, RUMAAN FOODS, HMT FOOD TRADERS, Girly Stuff, Jawad Printers, Fakhri & Co. and SANIYAZ. They cover eCommerce, food, agriculture, export, healthcare, printing, interior solutions and herbal personal care. Visit the Projects section to open each website.",
+      projects:"",
       contact:"You can contact Sohail at sohailwork343@gmail.com or WhatsApp +92 318 7398788."
     };
 
@@ -5761,11 +5761,30 @@ document.querySelectorAll('a[href^="#"]')
       body.scrollTop=body.scrollHeight;
     }
 
+    function getProjectsReply(){
+      const cards=Array.from(document.querySelectorAll(".projects-grid .project"));
+      const projects=cards.map(function(card){
+        const title=card.querySelector("h3")?.textContent.trim();
+        const description=card.querySelector("p")?.textContent.trim();
+        const url=card.getAttribute("href");
+        if(!title) return "";
+        return title+(description?" — "+description:"")+(url?" ("+url+")":"");
+      }).filter(Boolean);
+
+      if(!projects.length){
+        return "You can explore Sohail's work in the Projects section of this portfolio.";
+      }
+
+      return "Sohail currently showcases "+projects.length+" projects:\\n\\n"+projects.map(function(project,index){
+        return (index+1)+". "+project;
+      }).join("\\n\\n")+"\\n\\nVisit the Projects section to open any website.";
+    }
+
     function getReply(text){
       const q=text.toLowerCase();
       if(/skill|wordpress|elementor|woocommerce|html|css|developer/.test(q)) return answers.skills;
       if(/service|offer|work with|website|web site|development/.test(q)) return answers.services;
-      if(/project|portfolio|built|client/.test(q)) return answers.projects;
+      if(/project|portfolio|built|client/.test(q)) return getProjectsReply();
       if(/contact|email|whatsapp|number|phone|hire|reach/.test(q)) return answers.contact;
       return "I can help with Sohail's skills, services, projects and contact details. Try asking about his skills, services, projects or contact.";
     }
