@@ -5791,24 +5791,24 @@ document.querySelectorAll('a[href^="#"]')
       }
       return "Sohail's projects:\\n\\n"+projects.map(function(project,index){
         return (index+1)+". "+project.title;
-      }).join("\\n");
+      }).join("\n");
     }
 
     function getReply(text){
       const q=text.toLowerCase();
       const projects=getProjectCards();
-      const asksForLink=/\\b(link|url|website|web address|open)\\b/.test(q);
+      const asksForLink=/\b(link|url|website|web address|open)\b/.test(q);
 
       if(asksForLink){
         const project=projects.find(function(item){
           const name=item.title.toLowerCase();
-          return q.includes(name) || name.split(/\\s+/).filter(function(word){return word.length>2;}).every(function(word){return q.includes(word);});
+          return q.includes(name) || name.split(/\s+/).filter(function(word){return word.length>2;}).every(function(word){return q.includes(word);});
         });
         if(project && project.url){
           return {text:"Here is the website link for "+project.title+":",url:project.url,label:"Open "+project.title};
         }
         if(/project|portfolio|website|link|url/.test(q)){
-          return "Which project's link would you like? Ask using its project name, for example: "Fakhri & Co. link".";
+          return 'Which project\'s link would you like? Ask using its project name, for example: "Fakhri & Co. link".';
         }
       }
 
