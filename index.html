@@ -5753,35 +5753,65 @@ document.querySelectorAll('a[href^="#"]')
       panel.setAttribute("aria-hidden","true");
     }
 
-    function addMessage(text,type){
+    function addMessage(content,type){
       const msg=document.createElement("div");
       msg.className="chatbot-message "+type;
-      msg.textContent=text;
+
+      if(content && typeof content==="object" && content.url){
+        msg.appendChild(document.createTextNode(content.text+" "));
+        const link=document.createElement("a");
+        link.href=content.url;
+        link.textContent=content.label||"Open website";
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+        link.style.color="var(--accent2)";
+        link.style.textDecoration="underline";
+        msg.appendChild(link);
+      }else{
+        msg.textContent=content;
+      }
+
       body.appendChild(msg);
       body.scrollTop=body.scrollHeight;
     }
 
-    function getProjectsReply(){
-      const cards=Array.from(document.querySelectorAll(".projects-grid .project"));
-      const projects=cards.map(function(card){
-        const title=card.querySelector("h3")?.textContent.trim();
-        const description=card.querySelector("p")?.textContent.trim();
-        const url=card.getAttribute("href");
-        if(!title) return "";
-        return title+(description?" — "+description:"")+(url?" ("+url+")":"");
-      }).filter(Boolean);
+    function getProjectCards(){
+      return Array.from(document.querySelectorAll(".projects-grid .project")).map(function(card){
+        return {
+          title:card.querySelector("h3")?.textContent.trim()||"",
+          url:card.getAttribute("href")||""
+        };
+      }).filter(function(project){return project.title;});
+    }
 
+    function getProjectsReply(){
+      const projects=getProjectCards();
       if(!projects.length){
         return "You can explore Sohail's work in the Projects section of this portfolio.";
       }
-
-      return "Sohail currently showcases "+projects.length+" projects:\\n\\n"+projects.map(function(project,index){
-        return (index+1)+". "+project;
-      }).join("\\n\\n")+"\\n\\nVisit the Projects section to open any website.";
+      return "Sohail's projects:\\n\\n"+projects.map(function(project,index){
+        return (index+1)+". "+project.title;
+      }).join("\\n");
     }
 
     function getReply(text){
       const q=text.toLowerCase();
+      const projects=getProjectCards();
+      const asksForLink=/\\b(link|url|website|web address|open)\\b/.test(q);
+
+      if(asksForLink){
+        const project=projects.find(function(item){
+          const name=item.title.toLowerCase();
+          return q.includes(name) || name.split(/\\s+/).filter(function(word){return word.length>2;}).every(function(word){return q.includes(word);});
+        });
+        if(project && project.url){
+          return {text:"Here is the website link for "+project.title+":",url:project.url,label:"Open "+project.title};
+        }
+        if(/project|portfolio|website|link|url/.test(q)){
+          return "Which project's link would you like? Ask using its project name, for example: "Fakhri & Co. link".";
+        }
+      }
+
       if(/skill|wordpress|elementor|woocommerce|html|css|developer/.test(q)) return answers.skills;
       if(/service|offer|work with|website|web site|development/.test(q)) return answers.services;
       if(/project|portfolio|built|client/.test(q)) return getProjectsReply();
