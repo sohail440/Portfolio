@@ -68,7 +68,7 @@ module.exports = async function handler(req, res) {
   if (nameLetters < 4 || !/^[\p{L}\p{M}\s'-]+$/u.test(name)) {
     return json(res, 400, { error: "Name must contain at least 4 letters and use only letters, spaces, hyphens or apostrophes." });
   }
-  const emailMatch = email.match(/^([A-Z0-9.!#$%&'*+/=?^_`{|}~-]+)@([A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+)$/i);
+  const emailMatch = email.match(/^([A-Z0-9.!#$%&'*+/=?^_`{|}~-]+)@([A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+)$/i);
   if (email.length > 254 || !emailMatch || emailMatch[1].startsWith(".") || emailMatch[1].endsWith(".") || emailMatch[1].includes("..")) {
     return json(res, 400, { error: "Please enter a valid email address." });
   }
